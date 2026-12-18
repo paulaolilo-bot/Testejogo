@@ -1,0 +1,6 @@
+{
+  "name": "Shadow Rift",
+  "description": "Jogo 3D Roguelike isométrico de sobrevivência contra hordas com OpenGL ES 3.0, evoluções de habilidades e progressão permanente na nuvem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

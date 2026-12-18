@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Permanent roguelike progression profile for an authenticated Shadow Rift player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "gold": {
+          "type": "integer",
+          "description": "Permanent Runic Gold currency."
+        },
+        "shards": {
+          "type": "integer",
+          "description": "Permanent Shadow Shards currency."
+        },
+        "selectedHeroId": {
+          "type": "string",
+          "description": "Currently selected hero identifier."
+        },
+        "selectedWeaponId": {
+          "type": "string",
+          "description": "Currently selected starting weapon identifier."
+        },
+        "selectedBiomeId": {
+          "type": "integer",
+          "description": "Currently selected biome (1 to 5)."
+        },
+        "highestUnlockedBiome": {
+          "type": "integer",
+          "description": "Highest unlocked biome area (1 to 5)."
+        },
+        "hpLevel": {
+          "type": "integer",
+          "description": "Permanent max HP upgrade level."
+        },
+        "damageLevel": {
+          "type": "integer",
+          "description": "Permanent base damage upgrade level."
+        },
+        "armorLevel": {
+          "type": "integer",
+          "description": "Permanent armor reduction upgrade level."
+        },
+        "speedLevel": {
+          "type": "integer",
+          "description": "Permanent move speed upgrade level."
+        },
+        "critLevel": {
+          "type": "integer",
+          "description": "Permanent critical chance/damage upgrade level."
+        },
+        "magnetLevel": {
+          "type": "integer",
+          "description": "Permanent XP pickup radius upgrade level."
+        },
+        "unlockedHeroes": {
+          "type": "array",
+          "description": "List of unlocked hero IDs."
+        },
+        "unlockedWeapons": {
+          "type": "array",
+          "description": "List of unlocked starting weapon IDs."
+        },
+        "unlockedRelics": {
+          "type": "array",
+          "description": "List of unlocked permanent relic IDs."
+        },
+        "claimedAchievements": {
+          "type": "array",
+          "description": "List of claimed achievement IDs."
+        },
+        "totalKills": {
+          "type": "integer",
+          "description": "Lifetime enemies defeated."
+        },
+        "totalRuns": {
+          "type": "integer",
+          "description": "Lifetime runs completed or attempted."
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Highest wave cleared."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Sound effects preference."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Haptic feedback preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile last update server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "gold",
+        "shards",
+        "selectedHeroId",
+        "selectedWeaponId",
+        "selectedBiomeId",
+        "highestUnlockedBiome",
+        "hpLevel",
+        "damageLevel",
+        "armorLevel",
+        "speedLevel",
+        "critLevel",
+        "magnetLevel",
+        "unlockedHeroes",
+        "unlockedWeapons",
+        "unlockedRelics",
+        "claimedAchievements",
+        "totalKills",
+        "totalRuns",
+        "bestWave",
+        "soundEnabled",
+        "hapticsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RunRecord": {
+      "title": "RunRecord",
+      "description": "Immutable summary record of a completed or failed Shadow Rift run.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this run record."
+        },
+        "biomeId": {
+          "type": "integer",
+          "description": "Biome area played (1 to 5)."
+        },
+        "heroId": {
+          "type": "string",
+          "description": "Hero ID used in the run."
+        },
+        "weaponId": {
+          "type": "string",
+          "description": "Starting weapon ID used in the run."
+        },
+        "wavesCleared": {
+          "type": "integer",
+          "description": "Number of waves cleared."
+        },
+        "bossDefeated": {
+          "type": "boolean",
+          "description": "Whether the biome boss was defeated."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "Whether the run ended in victory."
+        },
+        "levelReached": {
+          "type": "integer",
+          "description": "Highest character level reached during the run."
+        },
+        "kills": {
+          "type": "integer",
+          "description": "Enemies defeated in this run."
+        },
+        "goldEarned": {
+          "type": "integer",
+          "description": "Runic Gold earned in this run."
+        },
+        "shardsEarned": {
+          "type": "integer",
+          "description": "Shadow Shards earned in this run."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Run duration in seconds."
+        },
+        "evolvedSkills": {
+          "type": "array",
+          "description": "Evolved ascended skill IDs unlocked during the run."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of run completion (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "biomeId",
+        "heroId",
+        "weaponId",
+        "wavesCleared",
+        "bossDefeated",
+        "victory",
+        "levelReached",
+        "kills",
+        "goldEarned",
+        "shardsEarned",
+        "durationSeconds",
+        "evolvedSkills",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user permanent progression profile document."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": {
+        "$ref": "#/entities/RunRecord"
+      },
+      "description": "Immutable per-user history of completed roguelike runs."
+    }
+  }
+}

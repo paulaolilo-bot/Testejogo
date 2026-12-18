@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(arr, minSize, maxSize) {
+      return arr is list &&
+             arr.size() >= minSize &&
+             arr.size() <= maxSize &&
+             (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 48));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'displayName', 'gold', 'shards',
+               'selectedHeroId', 'selectedWeaponId', 'selectedBiomeId', 'highestUnlockedBiome',
+               'hpLevel', 'damageLevel', 'armorLevel', 'speedLevel', 'critLevel', 'magnetLevel',
+               'unlockedHeroes', 'unlockedWeapons', 'unlockedRelics', 'claimedAchievements',
+               'totalKills', 'totalRuns', 'bestWave',
+               'soundEnabled', 'hapticsEnabled', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'displayName', 'gold', 'shards',
+               'selectedHeroId', 'selectedWeaponId', 'selectedBiomeId', 'highestUnlockedBiome',
+               'hpLevel', 'damageLevel', 'armorLevel', 'speedLevel', 'critLevel', 'magnetLevel',
+               'unlockedHeroes', 'unlockedWeapons', 'unlockedRelics', 'claimedAchievements',
+               'totalKills', 'totalRuns', 'bestWave',
+               'soundEnabled', 'hapticsEnabled', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.gold is int && data.gold >= 0 && data.gold <= 100000000 &&
+             data.shards is int && data.shards >= 0 && data.shards <= 10000000 &&
+             data.selectedHeroId is string && data.selectedHeroId.size() >= 1 && data.selectedHeroId.size() <= 40 &&
+             data.selectedWeaponId is string && data.selectedWeaponId.size() >= 1 && data.selectedWeaponId.size() <= 40 &&
+             data.selectedBiomeId is int && data.selectedBiomeId >= 1 && data.selectedBiomeId <= 5 &&
+             data.highestUnlockedBiome is int && data.highestUnlockedBiome >= 1 && data.highestUnlockedBiome <= 5 &&
+             data.selectedBiomeId <= data.highestUnlockedBiome &&
+             data.hpLevel is int && data.hpLevel >= 0 && data.hpLevel <= 20 &&
+             data.damageLevel is int && data.damageLevel >= 0 && data.damageLevel <= 20 &&
+             data.armorLevel is int && data.armorLevel >= 0 && data.armorLevel <= 20 &&
+             data.speedLevel is int && data.speedLevel >= 0 && data.speedLevel <= 20 &&
+             data.critLevel is int && data.critLevel >= 0 && data.critLevel <= 20 &&
+             data.magnetLevel is int && data.magnetLevel >= 0 && data.magnetLevel <= 20 &&
+             isValidStringList(data.unlockedHeroes, 1, 12) &&
+             isValidStringList(data.unlockedWeapons, 1, 20) &&
+             isValidStringList(data.unlockedRelics, 0, 24) &&
+             isValidStringList(data.claimedAchievements, 0, 32) &&
+             data.totalKills is int && data.totalKills >= 0 && data.totalKills <= 100000000 &&
+             data.totalRuns is int && data.totalRuns >= 0 && data.totalRuns <= 1000000 &&
+             data.bestWave is int && data.bestWave >= 0 && data.bestWave <= 500 &&
+             data.soundEnabled is bool &&
+             data.hapticsEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRunRecord(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'biomeId', 'heroId', 'weaponId',
+               'wavesCleared', 'bossDefeated', 'victory',
+               'levelReached', 'kills', 'goldEarned', 'shardsEarned',
+               'durationSeconds', 'evolvedSkills', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'biomeId', 'heroId', 'weaponId',
+               'wavesCleared', 'bossDefeated', 'victory',
+               'levelReached', 'kills', 'goldEarned', 'shardsEarned',
+               'durationSeconds', 'evolvedSkills', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.biomeId is int && data.biomeId >= 1 && data.biomeId <= 5 &&
+             data.heroId is string && data.heroId.size() >= 1 && data.heroId.size() <= 40 &&
+             data.weaponId is string && data.weaponId.size() >= 1 && data.weaponId.size() <= 40 &&
+             data.wavesCleared is int && data.wavesCleared >= 0 && data.wavesCleared <= 100 &&
+             data.bossDefeated is bool &&
+             data.victory is bool &&
+             data.levelReached is int && data.levelReached >= 1 && data.levelReached <= 100 &&
+             data.kills is int && data.kills >= 0 && data.kills <= 100000 &&
+             data.goldEarned is int && data.goldEarned >= 0 && data.goldEarned <= 1000000 &&
+             data.shardsEarned is int && data.shardsEarned >= 0 && data.shardsEarned <= 100000 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             isValidStringList(data.evolvedSkills, 0, 12) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Progression & Run Save
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'gold', 'shards',
+                           'selectedHeroId', 'selectedWeaponId', 'selectedBiomeId', 'highestUnlockedBiome',
+                           'hpLevel', 'damageLevel', 'armorLevel', 'speedLevel', 'critLevel', 'magnetLevel',
+                           'unlockedHeroes', 'unlockedWeapons', 'unlockedRelics', 'claimedAchievements',
+                           'totalKills', 'totalRuns', 'bestWave', 'updatedAt'
+                         ]) ||
+                         // Action: Settings Update
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'soundEnabled', 'hapticsEnabled', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /runs/{runId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(runId) &&
+                         isValidRunRecord(incoming(), userId);
+
+        // Run records are terminal immutable history entries
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+      }
+    }
+  }
+}

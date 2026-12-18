@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">Shadow Rift</string>
+    <string name="tagline">SOBREVIVA ÀS FENDAS. EVOLUA SEM LIMITES.</string>
+    <string name="sign_in_google">Entrar com Google</string>
+    <string name="sign_in_subtitle">Salve heróis, relíquias, armas e conquistas na nuvem</string>
+    <string name="signing_in">Conectando…</string>
+    <string name="start_wave">INICIAR ONDA</string>
+    <string name="level_label">Nível: %1$d</string>
+    <string name="unlocks_at_area">Desbloqueia na\nÁrea %1$d</string>
+    <string name="area_unlocked">Área %1$d\nDesbloqueada</string>
+    <string name="level_up_title">SUBIU DE NÍVEL!</string>
+    <string name="level_up_subtitle">Escolha uma melhoria rúnica</string>
+    <string name="settings_title">Configurações</string>
+    <string name="shop_title">Loja Rúnica</string>
+    <string name="loadout_title">Equipamentos &amp; Biomas</string>
+    <string name="events_title">Conquistas &amp; Histórico</string>
+    <string name="victory_title">VITÓRIA NA FENDA!</string>
+    <string name="defeat_title">DERROTADO</string>
+    <string name="play_again">Nova Partida</string>
+    <string name="upgrade_hero">Loja Permanente</string>
+    <string name="sign_out">Sair da Conta</string>
+    <string name="resume_game">Continuar</string>
+    <string name="restart_run">Reiniciar Partida</string>
+    <string name="cd_settings">Abrir configurações</string>
+    <string name="cd_minimap_zoom">Alternar zoom do minimapa</string>
+    <string name="cd_shop">Abrir loja permanente</string>
+    <string name="cd_loadout">Abrir equipamentos e biomas</string>
+    <string name="cd_events">Abrir conquistas e recompensas</string>
+    <string name="cd_toggle_dock">Alternar painel de habilidades</string>
+    <string name="cd_boss_preview">Prévia do chefe bloqueado</string>
+    <string name="cd_hero_art">Arte do herói sombrio Shadow Rift</string>
+</resources>
