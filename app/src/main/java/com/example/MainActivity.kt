@@ -42,84 +42,21 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ShadowRiftApp() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    var isGuestMode by rememberSaveable { mutableStateOf(false) }
-
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
-            if (auth.currentUser != null) {
-                isGuestMode = false
-            }
-        }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose {
-            Firebase.auth.removeAuthStateListener(listener)
-        }
-    }
-
-    val user = currentUser
-    when {
-        user != null -> {
-            val uid = user.uid
-            key(uid) {
-                val progressionViewModel: ProgressionViewModel = viewModel(
-                    key = uid,
-                    factory = viewModelFactory {
-                        initializer {
-                            val app = checkNotNull(this[APPLICATION_KEY]) {
-                                "APPLICATION_KEY missing from CreationExtras"
-                            }
-                            val databaseId = app.getString(R.string.firestore_database_id)
-                            val db = FirebaseFirestore.getInstance(databaseId)
-                            ProgressionViewModel(
-                                store = FirestoreProgressionStore(GameRepository(db), uid),
-                                initialDisplayName = user.displayName
-                            )
-                        }
-                    }
-                )
-                GameScreen(
-                    viewModel = progressionViewModel,
-                    userEmail = user.email,
-                    isGuestMode = false
+    val progressionViewModel: ProgressionViewModel = viewModel(
+        key = "local_guest",
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY]) { "APPLICATION_KEY missing" }
+                ProgressionViewModel(
+                    store = LocalProgressionStore(app),
+                    initialDisplayName = "Caçador Local"
                 )
             }
         }
-        isGuestMode -> {
-            key("local_guest") {
-                val progressionViewModel: ProgressionViewModel = viewModel(
-                    key = "local_guest",
-                    factory = viewModelFactory {
-                        initializer {
-                            val app = checkNotNull(this[APPLICATION_KEY]) {
-                                "APPLICATION_KEY missing from CreationExtras"
-                            }
-                            ProgressionViewModel(
-                                store = LocalProgressionStore(app),
-                                initialDisplayName = "Caçador Local"
-                            )
-                        }
-                    }
-                )
-                GameScreen(
-                    viewModel = progressionViewModel,
-                    userEmail = null,
-                    isGuestMode = true,
-                    onExitGuestMode = { isGuestMode = false }
-                )
-            }
-        }
-        else -> {
-            AuthScreen(
-                onAuthSuccess = {
-                    isGuestMode = false
-                    currentUser = Firebase.auth.currentUser
-                },
-                onContinueAsGuest = {
-                    isGuestMode = true
-                }
-            )
-        }
-    }
+    )
+    GameScreen(
+        viewModel = progressionViewModel,
+        userEmail = null,
+        isGuestMode = true
+    )
 }
