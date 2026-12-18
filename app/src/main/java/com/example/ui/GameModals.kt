@@ -345,6 +345,7 @@ private fun SummaryStatRow(label: String, value: String, valueColor: Color) {
 fun SettingsDialog(
     profile: UserProfile,
     userEmail: String?,
+    isGuestMode: Boolean,
     onDismiss: () -> Unit,
     onRestartRun: () -> Unit,
     onToggleSound: (Boolean) -> Unit,
@@ -368,9 +369,13 @@ fun SettingsDialog(
                     color = TextPrimary
                 )
                 Text(
-                    text = "Conta Google: ${userEmail ?: profile.displayName}",
+                    text = if (isGuestMode) {
+                        "Modo Local (salvo neste aparelho)"
+                    } else {
+                        "Conta Google: ${userEmail ?: profile.displayName}"
+                    },
                     style = MaterialTheme.typography.bodySmall,
-                    color = RunicEmerald
+                    color = if (isGuestMode) RunicAmberBright else RunicEmerald
                 )
                 HorizontalDivider(color = ObsidianBorder)
 
@@ -432,16 +437,28 @@ fun SettingsDialog(
 
                 OutlinedButton(
                     onClick = onSignOut,
-                    border = BorderStroke(1.dp, ImpactCrimson.copy(alpha = 0.7f)),
+                    border = BorderStroke(1.dp, if (isGuestMode) RunicEmerald else ImpactCrimson.copy(alpha = 0.7f)),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
                         .testTag("sign_out_button")
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, tint = ImpactCrimson, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.AutoMirrored.Rounded.Logout,
+                        contentDescription = null,
+                        tint = if (isGuestMode) RunicEmerald else ImpactCrimson,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.sign_out), color = ImpactCrimson)
+                    Text(
+                        text = if (isGuestMode) {
+                            stringResource(R.string.switch_to_google_login)
+                        } else {
+                            stringResource(R.string.sign_out)
+                        },
+                        color = if (isGuestMode) RunicEmerald else ImpactCrimson
+                    )
                 }
             }
         }

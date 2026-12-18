@@ -72,7 +72,9 @@ private enum class ActiveModal {
 @Composable
 fun GameScreen(
     viewModel: ProgressionViewModel,
-    userEmail: String?
+    userEmail: String?,
+    isGuestMode: Boolean = false,
+    onExitGuestMode: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -323,6 +325,7 @@ fun GameScreen(
                         SettingsDialog(
                             profile = profile,
                             userEmail = userEmail,
+                            isGuestMode = isGuestMode,
                             onDismiss = { activeModal = ActiveModal.NONE },
                             onRestartRun = {
                                 savedRunSummaryRef = null
@@ -339,7 +342,11 @@ fun GameScreen(
                             },
                             onSignOut = {
                                 activeModal = ActiveModal.NONE
-                                signOutGoogle(credentialManager, scope)
+                                if (isGuestMode) {
+                                    onExitGuestMode()
+                                } else {
+                                    signOutGoogle(credentialManager, scope)
+                                }
                             }
                         )
                     }

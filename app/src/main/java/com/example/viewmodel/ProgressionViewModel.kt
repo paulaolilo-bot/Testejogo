@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.GameCatalog
-import com.example.data.GameRepository
+import com.example.data.ProgressionStore
 import com.example.data.RunRecord
 import com.example.data.StatUpgradeType
 import com.example.data.UiState
@@ -22,10 +22,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ProgressionViewModel(
-    private val repository: GameRepository,
-    private val currentUserId: String,
+    private val store: ProgressionStore,
     private val initialDisplayName: String?
 ) : ViewModel() {
+
+    val isCloudBacked: Boolean = store.isCloudBacked
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
@@ -33,7 +34,7 @@ class ProgressionViewModel(
     private val _cloudSaveStatus = MutableStateFlow<String?>(null)
     val cloudSaveStatus: StateFlow<String?> = _cloudSaveStatus.asStateFlow()
 
-    val profileState: StateFlow<UiState<UserProfile>> = repository.observeProfile(currentUserId)
+    val profileState: StateFlow<UiState<UserProfile>> = store.observeProfile()
         .map<UserProfile?, UiState<UserProfile>> { profile ->
             if (profile != null) UiState.Success(profile)
             else UiState.Loading
@@ -53,7 +54,7 @@ class ProgressionViewModel(
             initialValue = UiState.Loading
         )
 
-    val recentRuns: StateFlow<List<RunRecord>> = repository.observeRecentRuns(currentUserId)
+    val recentRuns: StateFlow<List<RunRecord>> = store.observeRecentRuns()
         .catch { error ->
             val firestoreError = generateSequence(error) { it.cause }
                 .filterIsInstance<FirebaseFirestoreException>()
@@ -70,9 +71,9 @@ class ProgressionViewModel(
 
     init {
         viewModelScope.launch {
-            val result = repository.ensureProfileInitialized(initialDisplayName)
+            val result = store.ensureProfileInitialized(initialDisplayName)
             result.onFailure {
-                _toastMessage.value = "Não foi possível inicializar seu perfil na nuvem."
+                _toastMessage.value = "Não foi possível inicializar seu perfil."
             }
         }
     }
@@ -97,7 +98,7 @@ class ProgressionViewModel(
             return
         }
         viewModelScope.launch {
-            val result = repository.updateProgression(
+            val result = store.updateProgression(
                 mapOf(
                     "gold" to (profile.gold - cost),
                     type.fieldName to (curLv + 1)
@@ -106,7 +107,7 @@ class ProgressionViewModel(
             result.onSuccess {
                 _toastMessage.value = "${type.title} aprimorado para Nv.${curLv + 1}!"
             }.onFailure {
-                _toastMessage.value = "Falha ao salvar melhoria na nuvem."
+                _toastMessage.value = "Falha ao salvar melhoria."
             }
         }
     }
@@ -117,7 +118,7 @@ class ProgressionViewModel(
         if (profile.unlockedHeroes.contains(hero.id)) {
             if (profile.selectedHeroId == hero.id) return
             viewModelScope.launch {
-                repository.updateProgression(mapOf("selectedHeroId" to hero.id))
+                store.updateProgression(mapOf("selectedHeroId" to hero.id))
                     .onSuccess { _toastMessage.value = "Herói ${hero.name} selecionado!" }
                     .onFailure { _toastMessage.value = "Erro ao selecionar herói." }
             }
@@ -129,7 +130,7 @@ class ProgressionViewModel(
         }
         viewModelScope.launch {
             val updated = (profile.unlockedHeroes + hero.id).distinct().take(12)
-            repository.updateProgression(
+            store.updateProgression(
                 mapOf(
                     "gold" to (profile.gold - hero.unlockGold),
                     "shards" to (profile.shards - hero.unlockShards),
@@ -150,7 +151,7 @@ class ProgressionViewModel(
         if (profile.unlockedWeapons.contains(weapon.id)) {
             if (profile.selectedWeaponId == weapon.id) return
             viewModelScope.launch {
-                repository.updateProgression(mapOf("selectedWeaponId" to weapon.id))
+                store.updateProgression(mapOf("selectedWeaponId" to weapon.id))
                     .onSuccess { _toastMessage.value = "${weapon.name} equipado!" }
                     .onFailure { _toastMessage.value = "Erro ao equipar arma." }
             }
@@ -162,7 +163,7 @@ class ProgressionViewModel(
         }
         viewModelScope.launch {
             val updated = (profile.unlockedWeapons + weapon.id).distinct().take(20)
-            repository.updateProgression(
+            store.updateProgression(
                 mapOf(
                     "gold" to (profile.gold - weapon.unlockGold),
                     "unlockedWeapons" to updated,
@@ -186,7 +187,7 @@ class ProgressionViewModel(
         }
         viewModelScope.launch {
             val updated = (profile.unlockedRelics + relic.id).distinct().take(24)
-            repository.updateProgression(
+            store.updateProgression(
                 mapOf(
                     "shards" to (profile.shards - relic.unlockShards),
                     "unlockedRelics" to updated
@@ -208,7 +209,7 @@ class ProgressionViewModel(
         if (profile.selectedBiomeId == biomeId) return
         val biome = GameCatalog.biomeById(biomeId)
         viewModelScope.launch {
-            repository.updateProgression(mapOf("selectedBiomeId" to biomeId))
+            store.updateProgression(mapOf("selectedBiomeId" to biomeId))
                 .onSuccess { _toastMessage.value = "Bioma alterado: ${biome.name}" }
                 .onFailure { _toastMessage.value = "Erro ao trocar de bioma." }
         }
@@ -223,7 +224,7 @@ class ProgressionViewModel(
 
         viewModelScope.launch {
             val updated = (profile.claimedAchievements + ach.id).distinct().take(32)
-            repository.updateProgression(
+            store.updateProgression(
                 mapOf(
                     "gold" to (profile.gold + ach.rewardGold).coerceAtMost(100000000L),
                     "shards" to (profile.shards + ach.rewardShards).coerceAtMost(10000000L),
@@ -239,16 +240,16 @@ class ProgressionViewModel(
 
     fun updateSettings(soundEnabled: Boolean, hapticsEnabled: Boolean) {
         viewModelScope.launch {
-            repository.updateSettings(soundEnabled, hapticsEnabled)
+            store.updateSettings(soundEnabled, hapticsEnabled)
                 .onFailure { _toastMessage.value = "Erro ao salvar preferências." }
         }
     }
 
     fun recordCompletedRun(summary: RunEndSummary) {
         val profile = currentProfile() ?: return
-        _cloudSaveStatus.value = "Salvando progresso na nuvem…"
+        _cloudSaveStatus.value = if (isCloudBacked) "Salvando progresso na nuvem…" else "Salvando progresso local…"
         viewModelScope.launch {
-            val result = repository.saveCompletedRun(
+            val result = store.saveCompletedRun(
                 currentProfile = profile,
                 biomeId = summary.biomeId,
                 heroId = summary.heroId,
@@ -264,9 +265,9 @@ class ProgressionViewModel(
                 evolvedSkills = summary.evolvedSkills
             )
             result.onSuccess {
-                _cloudSaveStatus.value = "Progresso salvo na nuvem!"
+                _cloudSaveStatus.value = if (isCloudBacked) "Progresso salvo na nuvem!" else "Progresso salvo no aparelho!"
             }.onFailure {
-                _cloudSaveStatus.value = "Erro ao sincronizar na nuvem."
+                _cloudSaveStatus.value = "Erro ao salvar progresso."
             }
         }
     }

@@ -2,7 +2,9 @@
     <string name="app_name">Shadow Rift</string>
     <string name="tagline">SOBREVIVA ÀS FENDAS. EVOLUA SEM LIMITES.</string>
     <string name="sign_in_google">Entrar com Google</string>
-    <string name="sign_in_subtitle">Salve heróis, relíquias, armas e conquistas na nuvem</string>
+    <string name="play_without_google">Jogar sem Google (Modo Local)</string>
+    <string name="switch_to_google_login">Entrar com Conta Google</string>
+    <string name="sign_in_subtitle">Salve heróis, relíquias, armas e conquistas na nuvem ou jogue localmente</string>
     <string name="signing_in">Conectando…</string>
     <string name="start_wave">INICIAR ONDA</string>
     <string name="level_label">Nível: %1$d</string>
